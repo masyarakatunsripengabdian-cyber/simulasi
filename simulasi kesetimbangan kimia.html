@@ -1,0 +1,1515 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Simulasi Interaktif Kesetimbangan Kimia - Kelas XI Fase F</title>
+  <style>
+    :root {
+      --bg-primary: #0f172a;
+      --bg-secondary: #1e293b;
+      --bg-card: #334155;
+      --accent-blue: #38bdf8;
+      --accent-green: #34d399;
+      --accent-pink: #f472b6;
+      --accent-purple: #c084fc;
+      --accent-orange: #fb923c;
+      --accent-yellow: #facc15;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --border-color: #475569;
+      --radius: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-primary);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.6;
+    }
+
+    header {
+      background: linear-gradient(135deg, #1e1b4b, #0f172a);
+      border-bottom: 2px solid var(--accent-blue);
+      padding: 1.25rem 1rem;
+      text-align: center;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+    }
+
+    header h1 {
+      font-size: 1.8rem;
+      color: #ffffff;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+
+    header p {
+      font-size: 0.95rem;
+      color: var(--accent-blue);
+      margin-top: 4px;
+    }
+
+    /* Navigation Tabs */
+    .nav-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      background-color: var(--bg-secondary);
+      padding: 10px;
+      border-bottom: 1px solid var(--border-color);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .tab-btn {
+      background-color: transparent;
+      border: 1px solid var(--border-color);
+      color: var(--text-muted);
+      padding: 8px 16px;
+      border-radius: var(--radius);
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.9rem;
+      transition: all 0.25s ease;
+    }
+
+    .tab-btn:hover {
+      background-color: rgba(56, 189, 248, 0.1);
+      color: var(--accent-blue);
+    }
+
+    .tab-btn.active {
+      background-color: var(--accent-blue);
+      color: #0f172a;
+      border-color: var(--accent-blue);
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.4);
+    }
+
+    /* Container Content */
+    .main-container {
+      max-width: 1300px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 20px 15px;
+      flex: 1;
+    }
+
+    .tab-content {
+      display: none;
+      animation: fadeIn 0.4s ease;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Cards & Containers */
+    .card {
+      background-color: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+    }
+
+    .card h2, .card h3 {
+      color: var(--accent-blue);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 20px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+    }
+
+    /* Simulation Layout */
+    .sim-layout {
+      display: grid;
+      grid-template-columns: 340px 1fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 900px) {
+      .sim-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Controls Styling */
+    .control-group {
+      margin-bottom: 16px;
+    }
+
+    .control-group label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: var(--text-main);
+    }
+
+    .control-group label span.val {
+      color: var(--accent-yellow);
+      font-family: monospace;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      height: 6px;
+      border-radius: 3px;
+      background: var(--bg-card);
+      outline: none;
+      accent-color: var(--accent-blue);
+    }
+
+    .btn {
+      background-color: var(--accent-blue);
+      color: #0f172a;
+      border: none;
+      padding: 10px 18px;
+      border-radius: var(--radius);
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+    }
+
+    .btn:hover {
+      filter: brightness(1.15);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background-color: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+    }
+
+    .btn-danger {
+      background-color: #ef4444;
+      color: white;
+    }
+
+    .btn-success {
+      background-color: var(--accent-green);
+      color: #0f172a;
+    }
+
+    /* Reaction Status Banner */
+    .status-banner {
+      background: var(--bg-card);
+      border-left: 5px solid var(--accent-blue);
+      padding: 15px;
+      border-radius: 6px;
+      margin-bottom: 15px;
+    }
+
+    .status-banner.kanan {
+      border-left-color: var(--accent-green);
+      background: rgba(52, 211, 153, 0.08);
+    }
+
+    .status-banner.kiri {
+      border-left-color: var(--accent-pink);
+      background: rgba(244, 114, 182, 0.08);
+    }
+
+    .status-title {
+      font-weight: 700;
+      font-size: 1.1rem;
+      margin-bottom: 4px;
+    }
+
+    .status-desc {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    /* Canvas Elements */
+    .canvas-container {
+      position: relative;
+      background-color: #090d16;
+      border-radius: var(--radius);
+      border: 1px solid var(--border-color);
+      overflow: hidden;
+      margin-bottom: 15px;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .canvas-title {
+      position: absolute;
+      top: 10px;
+      left: 12px;
+      background: rgba(15, 23, 42, 0.85);
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      border: 1px solid var(--border-color);
+      pointer-events: none;
+    }
+
+    /* Formula Badge */
+    .formula-box {
+      background-color: rgba(15, 23, 42, 0.6);
+      border: 1px solid var(--border-color);
+      padding: 12px;
+      border-radius: 8px;
+      text-align: center;
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 1.05rem;
+      color: var(--accent-yellow);
+      margin: 12px 0;
+    }
+
+    /* Calculator inputs */
+    .calc-input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .calc-input-group label {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .calc-input-group input {
+      background: var(--bg-primary);
+      border: 1px solid var(--border-color);
+      padding: 8px 12px;
+      border-radius: 6px;
+      color: white;
+      font-size: 0.95rem;
+    }
+
+    /* Quiz Styling */
+    .quiz-card {
+      background: var(--bg-card);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 16px;
+      border: 1px solid var(--border-color);
+    }
+
+    .quiz-q {
+      font-weight: 600;
+      font-size: 1rem;
+      margin-bottom: 12px;
+    }
+
+    .quiz-options {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .option-btn {
+      text-align: left;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      padding: 10px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-size: 0.9rem;
+    }
+
+    .option-btn:hover {
+      background: rgba(56, 189, 248, 0.15);
+      border-color: var(--accent-blue);
+    }
+
+    .option-btn.selected {
+      border-color: var(--accent-blue);
+      background: rgba(56, 189, 248, 0.25);
+    }
+
+    .option-btn.correct {
+      background: rgba(52, 211, 153, 0.25) !important;
+      border-color: var(--accent-green) !important;
+      color: #ffffff;
+    }
+
+    .option-btn.wrong {
+      background: rgba(239, 68, 68, 0.25) !important;
+      border-color: #ef4444 !important;
+      color: #ffffff;
+    }
+
+    .feedback-box {
+      margin-top: 10px;
+      padding: 10px 14px;
+      border-radius: 6px;
+      font-size: 0.88rem;
+      display: none;
+    }
+
+    .feedback-box.show {
+      display: block;
+    }
+
+    .score-banner {
+      background: linear-gradient(135deg, #1e293b, #0f172a);
+      border: 2px solid var(--accent-blue);
+      border-radius: var(--radius);
+      padding: 24px;
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .score-number {
+      font-size: 3rem;
+      font-weight: 800;
+      color: var(--accent-yellow);
+    }
+
+    .badge-category {
+      display: inline-block;
+      padding: 6px 16px;
+      border-radius: 20px;
+      font-weight: 700;
+      margin-top: 8px;
+      font-size: 0.95rem;
+    }
+
+    /* Dynamic Badges */
+    .badge-green { background: var(--accent-green); color: #0f172a; }
+    .badge-blue { background: var(--accent-blue); color: #0f172a; }
+    .badge-yellow { background: var(--accent-yellow); color: #0f172a; }
+    .badge-red { background: #ef4444; color: #ffffff; }
+
+    footer {
+      text-align: center;
+      padding: 16px;
+      background-color: var(--bg-secondary);
+      border-top: 1px solid var(--border-color);
+      color: var(--text-muted);
+      font-size: 0.85rem;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>🧪 Simulasi Interaktif Kesetimbangan Kimia</h1>
+    <p>Materi Kelas XI Fase F: Pergeseran Kesetimbangan, Tetapan Kesetimbangan (Kc & Kp)</p>
+  </header>
+
+  <nav class="nav-tabs">
+    <button class="tab-btn active" onclick="switchTab('simulasi')">🎮 Simulasi Interaktif</button>
+    <button class="tab-btn" onclick="switchTab('materi')">📖 Materi & Konsep</button>
+    <button class="tab-btn" onclick="switchTab('kalkulator')">🧮 Kalkulator Kc & Kp</button>
+    <button class="tab-btn" onclick="switchTab('tantangan')">🎯 Mode Tantangan</button>
+    <button class="tab-btn" onclick="switchTab('evaluasi')">📝 Evaluasi (10 Soal)</button>
+  </nav>
+
+  <main class="main-container">
+
+    <!-- ==================== TAB 1: SIMULASI INTERAKTIF ==================== -->
+    <section id="tab-simulasi" class="tab-content active">
+      
+      <div class="formula-box">
+        Reaksi Reversibel Eksoterm: N₂(g) + 3H₂(g) ⇌ 2NH₃(g) &nbsp;&nbsp;&nbsp; ΔH = -92.4 kJ/mol
+      </div>
+
+      <div class="status-banner" id="shiftStatusBanner">
+        <div class="status-title" id="shiftTitle">Sistem dalam Keadaan Setimbang (Qc = Kc)</div>
+        <div class="status-desc" id="shiftDesc">Laju reaksi maju sama dengan laju reaksi balik. Konsentrasi zat-zat konstan.</div>
+      </div>
+
+      <div class="sim-layout">
+        <!-- Control Panel -->
+        <div class="card">
+          <h3>⚙️ Kontrol Sistem</h3>
+          
+          <div class="control-group">
+            <label>Konsentrasi [N₂]: <span class="val" id="valN2">1.00</span> M</label>
+            <input type="range" id="sliderN2" min="0.1" max="3.0" step="0.1" value="1.0" oninput="updateControls()">
+          </div>
+
+          <div class="control-group">
+            <label>Konsentrasi [H₂]: <span class="val" id="valH2">1.00</span> M</label>
+            <input type="range" id="sliderH2" min="0.1" max="3.0" step="0.1" value="1.0" oninput="updateControls()">
+          </div>
+
+          <div class="control-group">
+            <label>Konsentrasi [NH₃]: <span class="val" id="valNH3">1.00</span> M</label>
+            <input type="range" id="sliderNH3" min="0.1" max="3.0" step="0.1" value="1.0" oninput="updateControls()">
+          </div>
+
+          <hr style="border-color: var(--border-color); margin: 15px 0;">
+
+          <div class="control-group">
+            <label>Suhu (T): <span class="val" id="valTemp">25</span> °C (<span class="val" id="valTempK">298</span> K)</label>
+            <input type="range" id="sliderTemp" min="0" max="300" step="5" value="25" oninput="updateControls()">
+          </div>
+
+          <div class="control-group">
+            <label>Volume Wadah (V): <span class="val" id="valVol">2.0</span> L</label>
+            <input type="range" id="sliderVol" min="1.0" max="5.0" step="0.2" value="2.0" oninput="updateControls()">
+          </div>
+
+          <div class="control-group">
+            <label>Tekanan Total (P): <span class="val" id="valPressure">1.0</span> atm</label>
+            <small style="color:var(--text-muted); font-size:0.75rem;">(Berbanding terbalik dengan Volume)</small>
+          </div>
+
+          <div class="control-group" style="margin-top:15px;">
+            <label>Katalisator:</label>
+            <button class="btn btn-secondary" id="btnCatalyst" style="width:100%;" onclick="toggleCatalyst()">
+              Status: TANPA KATALIS
+            </button>
+          </div>
+
+          <div style="display:flex; gap:10px; margin-top:20px;">
+            <button class="btn btn-danger" style="flex:1;" onclick="resetSim()">🔄 Reset</button>
+            <button class="btn btn-success" style="flex:1;" id="btnPause" onclick="togglePause()">⏸ Pause</button>
+          </div>
+
+          <div style="margin-top: 15px; font-size: 0.85rem; color: var(--text-muted); background: var(--bg-primary); padding: 10px; border-radius: 6px;">
+            <div><strong>Kc Sesuai Suhu:</strong> <span id="dispKc" style="color:var(--accent-yellow)">1.00</span></div>
+            <div><strong>Kuosien Reaksi (Qc):</strong> <span id="dispQc" style="color:var(--accent-blue)">1.00</span></div>
+          </div>
+        </div>
+
+        <!-- Displays & Visualizations -->
+        <div>
+          <!-- Particle Simulation Canvas -->
+          <div class="canvas-container">
+            <div class="canvas-title">Visualisasi Partikel Gas (Mikroskopis)</div>
+            <canvas id="particleCanvas" width="800" height="280"></canvas>
+          </div>
+
+          <!-- Real-Time Charts Grid -->
+          <div class="grid-2">
+            <div class="canvas-container">
+              <div class="canvas-title">Grafik Konsentrasi vs Waktu</div>
+              <canvas id="chartConcCanvas" width="400" height="220"></canvas>
+            </div>
+            <div class="canvas-container">
+              <div class="canvas-title">Grafik Laju Reaksi vs Waktu</div>
+              <canvas id="chartRateCanvas" width="400" height="220"></canvas>
+            </div>
+          </div>
+
+          <!-- Legend -->
+          <div style="display:flex; justify-content:center; gap:20px; font-size:0.85rem; background:var(--bg-secondary); padding:10px; border-radius:var(--radius); border:1px solid var(--border-color);">
+            <div style="display:flex; align-items:center; gap:6px;">
+              <span style="width:12px; height:12px; background:var(--accent-blue); border-radius:50%; display:inline-block;"></span> N₂ (Biru)
+            </div>
+            <div style="display:flex; align-items:center; gap:6px;">
+              <span style="width:12px; height:12px; background:var(--accent-pink); border-radius:50%; display:inline-block;"></span> H₂ (Merah Muda)
+            </div>
+            <div style="display:flex; align-items:center; gap:6px;">
+              <span style="width:12px; height:12px; background:var(--accent-purple); border-radius:50%; display:inline-block;"></span> NH₃ (Ungu)
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ==================== TAB 2: MATERI & KONSEP ==================== -->
+    <section id="tab-materi" class="tab-content">
+      
+      <div class="card">
+        <h2>1. Kesetimbangan Kimia Dinamis</h2>
+        <p>Kesetimbangan kimia terjadi pada reaksi reversibel (bolak-balik) dalam sistem tertutup ketika <strong>laju reaksi maju ($v_{\text{maju}}$) sama dengan laju reaksi balik ($v_{\text{balik}}$)</strong>. Secara mikroskopis reaksi terus berlangsung secara dinamis, namun secara makroskopis tidak terjadi perubahan konsentrasi zat.</p>
+      </div>
+
+      <div class="card">
+        <h2>2. Azas Le Chatelier & Faktor Pergeseran</h2>
+        <p><em>"Jika suatu sistem kesetimbangan diberikan gangguan (aksi), sistem akan bergeser untuk meminimalkan gangguan tersebut (reaksi)."</em></p>
+        
+        <div class="grid-2" style="margin-top: 15px;">
+          <div style="background:var(--bg-primary); padding:12px; border-radius:8px;">
+            <h4 style="color:var(--accent-blue);">a. Konsentrasi</h4>
+            <ul style="margin-left: 20px; font-size: 0.9rem;">
+              <li><strong>Tambah Zat:</strong> Kesetimbangan bergeser <em>menjauhi</em> zat yang ditambah.</li>
+              <li><strong>Kurangi Zat:</strong> Kesetimbangan bergeser <em>ke arah</em> zat yang dikurangi.</li>
+            </ul>
+          </div>
+
+          <div style="background:var(--bg-primary); padding:12px; border-radius:8px;">
+            <h4 style="color:var(--accent-green);">b. Tekanan & Volume</h4>
+            <ul style="margin-left: 20px; font-size: 0.9rem;">
+              <li><strong>Volume Diperkecil (Tekanan Membesar):</strong> Bergeser ke ruas dengan jumlah mol gas <em>lebih kecil</em>.</li>
+              <li><strong>Volume Diperbesar (Tekanan Memperkecil):</strong> Bergeser ke ruas dengan jumlah mol gas <em>lebih besar</em>.</li>
+            </ul>
+          </div>
+
+          <div style="background:var(--bg-primary); padding:12px; border-radius:8px;">
+            <h4 style="color:var(--accent-orange);">c. Suhu (Temperature)</h4>
+            <ul style="margin-left: 20px; font-size: 0.9rem;">
+              <li><strong>Suhu Dinaikkan:</strong> Bergeser ke arah reaksi <em>Endoterm</em> ($\Delta H > 0$).</li>
+              <li><strong>Suhu Diturunkan:</strong> Bergeser ke arah reaksi <em>Eksoterm</em> ($\Delta H < 0$).</li>
+              <li><em>Catatan:</em> Suhu adalah satu-satunya faktor yang <strong>mengubah nilai Kc dan Kp!</strong></li>
+            </ul>
+          </div>
+
+          <div style="background:var(--bg-primary); padding:12px; border-radius:8px;">
+            <h4 style="color:var(--accent-yellow);">d. Peran Katalis</h4>
+            <ul style="margin-left: 20px; font-size: 0.9rem;">
+              <li>Katalis menurunkan energi aktivasi ($E_a$) reaksi maju dan balik secara seimbang.</li>
+              <li>Katalis <strong>mempercepat pencapaian kesetimbangan</strong>, tetapi <strong>TIDAK menggeser posisi kesetimbangan</strong> dan <strong>TIDAK mengubah nilai Kc/Kp</strong>.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>3. Tetapan Kesetimbangan (Kc dan Kp)</h2>
+        <p>Untuk reaksi umum: $aA(g) + bB(g) \rightleftharpoons cC(g) + dD(g)$</p>
+        
+        <div class="grid-2" style="margin-top:15px;">
+          <div style="background:var(--bg-primary); padding:15px; border-radius:8px; text-align:center;">
+            <h4 style="color:var(--accent-blue);">Tetapan Konsentrasi (Kc)</h4>
+            <div class="formula-box">
+              $K_c = \frac{[C]^c [D]^d}{[A]^a [B]^b}$
+            </div>
+            <p style="font-size:0.85rem;">Hanya berlaku untuk fase <strong>Gas (g)</strong> dan <strong>Larutan (aq)</strong>.</p>
+          </div>
+
+          <div style="background:var(--bg-primary); padding:15px; border-radius:8px; text-align:center;">
+            <h4 style="color:var(--accent-purple);">Tetapan Tekanan Parsial (Kp)</h4>
+            <div class="formula-box">
+              $K_p = \frac{(P_C)^c (P_D)^d}{(P_A)^a (P_B)^b}$
+            </div>
+            <p style="font-size:0.85rem;">Hanya berlaku untuk fase <strong>Gas (g)</strong>.</p>
+          </div>
+        </div>
+
+        <div style="margin-top:15px; background:var(--bg-primary); padding:15px; border-radius:8px;">
+          <h4 style="color:var(--accent-yellow);">Hubungan Kc dan Kp</h4>
+          <div class="formula-box">
+            $K_p = K_c \cdot (R \cdot T)^{\Delta n}$
+          </div>
+          <ul style="margin-left:20px; font-size:0.9rem;">
+            <li><strong>R</strong> = Tetapan gas ideal ($0.08206 \text{ L}\cdot\text{atm}\cdot\text{mol}^{-1}\cdot\text{K}^{-1}$)</li>
+            <li><strong>T</strong> = Suhu mutlak dalam Kelvin ($T(\text{K}) = t(^\circ\text{C}) + 273.15$)</li>
+            <li><strong>$\Delta n$</strong> = Selisih koefisien gas produk dan reaktan $= (c + d) - (a + b)$</li>
+          </ul>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ==================== TAB 3: KALKULATOR KC & KP ==================== -->
+    <section id="tab-kalkulator" class="tab-content">
+      
+      <div class="grid-2">
+        
+        <!-- General Kc/Kp Calculator -->
+        <div class="card">
+          <h3>🧮 Kalkulator Kc / Kp Umum</h3>
+          <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:15px;">
+            Reaksi: $aA + bB \rightleftharpoons cC + dD$
+          </p>
+
+          <div class="grid-2">
+            <div class="calc-input-group">
+              <label>Koefisien a:</label>
+              <input type="number" id="calc_a" value="1" min="1">
+            </div>
+            <div class="calc-input-group">
+              <label>Koefisien b:</label>
+              <input type="number" id="calc_b" value="3" min="0">
+            </div>
+            <div class="calc-input-group">
+              <label>Koefisien c:</label>
+              <input type="number" id="calc_c" value="2" min="1">
+            </div>
+            <div class="calc-input-group">
+              <label>Koefisien d:</label>
+              <input type="number" id="calc_d" value="0" min="0">
+            </div>
+          </div>
+
+          <hr style="border-color:var(--border-color); margin:12px 0;">
+
+          <div class="grid-2">
+            <div class="calc-input-group">
+              <label>Konsentrasi [A] / P_A:</label>
+              <input type="number" id="calc_A" value="0.5" step="0.01">
+            </div>
+            <div class="calc-input-group">
+              <label>Konsentrasi [B] / P_B:</label>
+              <input type="number" id="calc_B" value="0.5" step="0.01">
+            </div>
+            <div class="calc-input-group">
+              <label>Konsentrasi [C] / P_C:</label>
+              <input type="number" id="calc_C" value="1.0" step="0.01">
+            </div>
+            <div class="calc-input-group">
+              <label>Konsentrasi [D] / P_D:</label>
+              <input type="number" id="calc_D" value="1.0" step="0.01">
+            </div>
+          </div>
+
+          <button class="btn" style="width:100%; margin-top:15px;" onclick="calculateGeneralK()">Hitung Nilai K</button>
+
+          <div class="formula-box" id="generalKResult" style="margin-top:15px; font-size:0.95rem;">
+            Hasil K = -
+          </div>
+        </div>
+
+        <!-- Kc <-> Kp Converter -->
+        <div class="card">
+          <h3>🔄 Konversi Kc ↔ Kp</h3>
+          <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:15px;">
+            Menggunakan rumus $K_p = K_c(RT)^{\Delta n}$
+          </p>
+
+          <div class="calc-input-group">
+            <label>Nilai Kc:</label>
+            <input type="number" id="conv_Kc" value="0.5" step="0.001">
+          </div>
+
+          <div class="calc-input-group">
+            <label>Suhu (°C):</label>
+            <input type="number" id="conv_Temp" value="25" step="1">
+          </div>
+
+          <div class="calc-input-group">
+            <label>Jumlah Mol Gas Reaktan ($\sum n_{\text{reaktan}}$):</label>
+            <input type="number" id="conv_nReak" value="4" step="1">
+          </div>
+
+          <div class="calc-input-group">
+            <label>Jumlah Mol Gas Produk ($\sum n_{\text{produk}}$):</label>
+            <input type="number" id="conv_nProd" value="2" step="1">
+          </div>
+
+          <button class="btn btn-success" style="width:100%; margin-top:15px;" onclick="convertKcKp()">Hitung Kp dari Kc</button>
+
+          <div class="formula-box" id="convResult" style="margin-top:15px; text-align:left; font-size:0.88rem; line-height:1.7;">
+            Klik tombol di atas untuk melihat perhitungan langkah demi langkah.
+          </div>
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- ==================== TAB 4: MODE TANTANGAN ==================== -->
+    <section id="tab-tantangan" class="tab-content">
+      
+      <div class="card">
+        <h2>🎯 Mode Tantangan Eksperimen</h2>
+        <p>Uji pemahamanmu tentang Prinsip Le Chatelier! Amati gangguan sistem berikut dan prediksi arah pergeserannya.</p>
+      </div>
+
+      <div id="challengeContainer">
+        <!-- Dynamic Challenge Cards will be generated via JS -->
+      </div>
+
+    </section>
+
+    <!-- ==================== TAB 5: EVALUASI ==================== -->
+    <section id="tab-evaluasi" class="tab-content">
+      
+      <div class="score-banner" id="scoreCard" style="display:none;">
+        <h3>Hasil Evaluasi Anda</h3>
+        <div class="score-number" id="finalScoreDisplay">0</div>
+        <div id="scoreCategoryBadge" class="badge-category">Kategori</div>
+        <p id="scoreMessage" style="margin-top:10px; color:var(--text-muted);"></p>
+        <button class="btn" style="margin-top:15px;" onclick="resetQuiz()">🔁 Ulangi Kuis</button>
+      </div>
+
+      <div class="card">
+        <h2>📝 Evaluasi Mandiri (10 Soal Pilihan Ganda)</h2>
+        <p>Jawablah soal-soal berikut untuk mengukur tingkat penguasaan materi kesetimbangan kimia.</p>
+      </div>
+
+      <div id="quizContainer">
+        <!-- 10 Quiz Questions rendered via JS -->
+      </div>
+
+      <button class="btn btn-success" id="btnSubmitQuiz" style="width:100%; padding:14px; font-size:1.1rem; margin-top:10px;" onclick="submitQuiz()">
+        📥 Kumpulkan Jawaban
+      </button>
+
+    </section>
+
+  </main>
+
+  <footer>
+    <p>Media Pembelajaran Interaktif Kesetimbangan Kimia XI Fase F &bull; Tanpa Library Eksternal &bull; SIAP DIGUNAKAN</p>
+  </footer>
+
+  <!-- ==================== JAVASCRIPT LOGIC ==================== -->
+  <script>
+    
+    // --- TAB SWITCHING ---
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+      
+      document.getElementById('tab-' + tabId).classList.add('active');
+      event.currentTarget.classList.add('active');
+
+      if (tabId === 'simulasi') {
+        resizeCanvases();
+      }
+    }
+
+    // --- SIMULATION ENGINE DATA ---
+    const simState = {
+      n2: 1.0,    // M
+      h2: 1.0,    // M
+      nh3: 1.0,   // M
+      tempC: 25,  // C
+      vol: 2.0,   // L
+      hasCatalyst: false,
+      isPaused: false,
+      particles: [],
+      historyConc: { n2: [], h2: [], nh3: [] },
+      historyRate: { vf: [], vr: [] },
+      maxHistory: 120,
+      timeStep: 0
+    };
+
+    // Calculate Equilibrium Constant Kc based on temperature (Arrhenius style for exothermic reaction)
+    function calculateKc(tempC) {
+      const T = tempC + 273.15;
+      // Van 't Hoff relation simulation for exothermic reaction N2 + 3H2 <=> 2NH3 (deltaH < 0)
+      // As T increases, Kc decreases
+      const R = 8.314;
+      const deltaH = -92400; // J/mol
+      const K_ref = 10.0; // Reference Kc at 298.15 K
+      const T_ref = 298.15;
+      
+      const lnK = Math.log(K_ref) - (deltaH / R) * ((1 / T) - (1 / T_ref));
+      const Kc = Math.exp(lnK);
+      return Math.min(Math.max(Kc, 0.01), 1000); // Clamped for visual stability
+    }
+
+    // Controls update
+    function updateControls() {
+      simState.n2 = parseFloat(document.getElementById('sliderN2').value);
+      simState.h2 = parseFloat(document.getElementById('sliderH2').value);
+      simState.nh3 = parseFloat(document.getElementById('sliderNH3').value);
+      simState.tempC = parseFloat(document.getElementById('sliderTemp').value);
+      simState.vol = parseFloat(document.getElementById('sliderVol').value);
+
+      document.getElementById('valN2').innerText = simState.n2.toFixed(2);
+      document.getElementById('valH2').innerText = simState.h2.toFixed(2);
+      document.getElementById('valNH3').innerText = simState.nh3.toFixed(2);
+      document.getElementById('valTemp').innerText = simState.tempC;
+      document.getElementById('valTempK').innerText = (simState.tempC + 273.15).toFixed(0);
+      document.getElementById('valVol').innerText = simState.vol.toFixed(1);
+
+      // Pressure inversely proportional to volume (P = nRT/V)
+      const totalMoles = simState.n2 + simState.h2 + simState.nh3;
+      const pressure = (totalMoles * 0.08206 * (simState.tempC + 273.15)) / simState.vol;
+      document.getElementById('valPressure').innerText = pressure.toFixed(2);
+
+      updateShiftStatus();
+      syncParticleCount();
+    }
+
+    function toggleCatalyst() {
+      simState.hasCatalyst = !simState.hasCatalyst;
+      const btn = document.getElementById('btnCatalyst');
+      if (simState.hasCatalyst) {
+        btn.innerHTML = 'Status: KATALIS AKTIF ⚡';
+        btn.className = 'btn btn-success';
+      } else {
+        btn.innerHTML = 'Status: TANPA KATALIS';
+        btn.className = 'btn btn-secondary';
+      }
+      updateShiftStatus();
+    }
+
+    function togglePause() {
+      simState.isPaused = !simState.isPaused;
+      document.getElementById('btnPause').innerText = simState.isPaused ? '▶ Play' : '⏸ Pause';
+    }
+
+    function resetSim() {
+      document.getElementById('sliderN2').value = 1.0;
+      document.getElementById('sliderH2').value = 1.0;
+      document.getElementById('sliderNH3').value = 1.0;
+      document.getElementById('sliderTemp').value = 25;
+      document.getElementById('sliderVol').value = 2.0;
+      simState.hasCatalyst = false;
+      const btn = document.getElementById('btnCatalyst');
+      btn.innerHTML = 'Status: TANPA KATALIS';
+      btn.className = 'btn btn-secondary';
+      
+      simState.historyConc = { n2: [], h2: [], nh3: [] };
+      simState.historyRate = { vf: [], vr: [] };
+      simState.isPaused = false;
+      document.getElementById('btnPause').innerText = '⏸ Pause';
+
+      updateControls();
+    }
+
+    // Determine Shift Direction & Scientific Reason
+    function updateShiftStatus() {
+      const Kc = calculateKc(simState.tempC);
+      // Qc = [NH3]^2 / ([N2] * [H2]^3)
+      const Qc = Math.pow(simState.nh3, 2) / (simState.n2 * Math.pow(simState.h2, 3));
+
+      document.getElementById('dispKc').innerText = Kc < 0.1 ? Kc.toExponential(2) : Kc.toFixed(2);
+      document.getElementById('dispQc').innerText = Qc < 0.1 ? Qc.toExponential(2) : Qc.toFixed(2);
+
+      const banner = document.getElementById('shiftStatusBanner');
+      const title = document.getElementById('shiftTitle');
+      const desc = document.getElementById('shiftDesc');
+
+      const ratio = Qc / Kc;
+
+      if (ratio < 0.92) {
+        banner.className = 'status-banner kanan';
+        title.innerText = '➡️ Reaksi Bergeser ke KANAN (Membentuk Produk NH₃)';
+        desc.innerText = `Nilai Kuosien Reaksi (Qc = ${Qc.toFixed(2)}) < Kc (${Kc.toFixed(2)}). Sistem bergeser ke kanan untuk menambah konsentrasi produk hingga mencapai kesetimbangan.`;
+      } else if (ratio > 1.08) {
+        banner.className = 'status-banner kiri';
+        title.innerText = '⬅️ Reaksi Bergeser ke KIRI (Membentuk Reaktan N₂ & H₂)';
+        desc.innerText = `Nilai Kuosien Reaksi (Qc = ${Qc.toFixed(2)}) > Kc (${Kc.toFixed(2)}). Sistem bergeser ke kiri untuk mengurai produk menjadi reaktan hingga mencapai kesetimbangan.`;
+      } else {
+        banner.className = 'status-banner';
+        title.innerText = '⚖️ Sistem dalam Keadaan Setimbang (Qc ≈ Kc)';
+        desc.innerText = `Laju reaksi maju sama dengan laju reaksi balik ($v_{\\text{maju}} = v_{\\text{balik}}$). Konsentrasi zat-zat berada pada kondisi tetap.`;
+      }
+    }
+
+    
+    // --- PARTICLE SIMULATION visualizer ---
+    const pCanvas = document.getElementById('particleCanvas');
+    const pCtx = pCanvas.getContext('2d');
+
+    function syncParticleCount() {
+      const targetN2 = Math.round(simState.n2 * 12);
+      const targetH2 = Math.round(simState.h2 * 12);
+      const targetNH3 = Math.round(simState.nh3 * 12);
+
+      const currentN2 = simState.particles.filter(p => p.type === 'n2').length;
+      const currentH2 = simState.particles.filter(p => p.type === 'h2').length;
+      const currentNH3 = simState.particles.filter(p => p.type === 'nh3').length;
+
+      // Adjust N2
+      if (currentN2 < targetN2) addParticles('n2', targetN2 - currentN2);
+      else if (currentN2 > targetN2) removeParticles('n2', currentN2 - targetN2);
+
+      // Adjust H2
+      if (currentH2 < targetH2) addParticles('h2', targetH2 - currentH2);
+      else if (currentH2 > targetH2) removeParticles('h2', currentH2 - targetH2);
+
+      // Adjust NH3
+      if (currentNH3 < targetNH3) addParticles('nh3', targetNH3 - currentNH3);
+      else if (currentNH3 > targetNH3) removeParticles('nh3', currentNH3 - targetNH3);
+    }
+
+    function addParticles(type, count) {
+      for (let i = 0; i < count; i++) {
+        const radius = type === 'n2' ? 7 : (type === 'h2' ? 4 : 8);
+        simState.particles.push({
+          type: type,
+          x: Math.random() * (pCanvas.width - 40) + 20,
+          y: Math.random() * (pCanvas.height - 40) + 20,
+          vx: (Math.random() - 0.5) * 2,
+          vy: (Math.random() - 0.5) * 2,
+          radius: radius
+        });
+      }
+    }
+
+    function removeParticles(type, count) {
+      let removed = 0;
+      for (let i = simState.particles.length - 1; i >= 0; i--) {
+        if (simState.particles[i].type === type) {
+          simState.particles.splice(i, 1);
+          removed++;
+          if (removed >= count) break;
+        }
+      }
+    }
+
+    function drawParticles() {
+      pCtx.clearRect(0, 0, pCanvas.width, pCanvas.height);
+
+      // Draw container boundary according to Volume slider
+      const volWidth = (simState.vol / 5.0) * (pCanvas.width - 40) + 40;
+      const boxLeft = (pCanvas.width - volWidth) / 2;
+      
+      pCtx.strokeStyle = '#38bdf8';
+      pCtx.lineWidth = 3;
+      pCtx.strokeRect(boxLeft, 10, volWidth, pCanvas.height - 20);
+
+      // Temperature scaling speed
+      const speedFactor = 0.5 + (simState.tempC / 100);
+
+      simState.particles.forEach(p => {
+        if (!simState.isPaused) {
+          p.x += p.vx * speedFactor;
+          p.y += p.vy * speedFactor;
+
+          // Bounce off container walls
+          if (p.x - p.radius < boxLeft) { p.x = boxLeft + p.radius; p.vx *= -1; }
+          if (p.x + p.radius > boxLeft + volWidth) { p.x = boxLeft + volWidth - p.radius; p.vx *= -1; }
+          if (p.y - p.radius < 10) { p.y = 10 + p.radius; p.vy *= -1; }
+          if (p.y + p.radius > pCanvas.height - 10) { p.y = pCanvas.height - 10 - p.radius; p.vy *= -1; }
+        }
+
+        // Draw particle based on type
+        pCtx.beginPath();
+        if (p.type === 'n2') {
+          // Blue N2 double sphere
+          pCtx.fillStyle = '#38bdf8';
+          pCtx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+          pCtx.fill();
+        } else if (p.type === 'h2') {
+          // Pink H2 sphere
+          pCtx.fillStyle = '#f472b6';
+          pCtx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+          pCtx.fill();
+        } else if (p.type === 'nh3') {
+          // Purple NH3 compound
+          pCtx.fillStyle = '#c084fc';
+          pCtx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+          pCtx.fill();
+        }
+      });
+    }
+
+
+    // --- REALTIME CHARTS ---
+    const cCanvas = document.getElementById('chartConcCanvas');
+    const cCtx = cCanvas.getContext('2d');
+    const rCanvas = document.getElementById('chartRateCanvas');
+    const rCtx = rCanvas.getContext('2d');
+
+    function updateSimulationStep() {
+      if (simState.isPaused) return;
+
+      const Kc = calculateKc(simState.tempC);
+      const catalystMult = simState.hasCatalyst ? 3.0 : 1.0;
+      
+      // Rates
+      const kf = 0.01 * catalystMult;
+      const kr = (kf / Kc);
+
+      const vf = kf * simState.n2 * Math.pow(simState.h2, 3);
+      const vr = kr * Math.pow(simState.nh3, 2);
+
+      // Differential update towards equilibrium
+      const dt = 0.05;
+      const deltaN2 = (-vf + vr) * dt;
+      
+      simState.n2 = Math.max(0.05, simState.n2 + deltaN2);
+      simState.h2 = Math.max(0.05, simState.h2 + 3 * deltaN2);
+      simState.nh3 = Math.max(0.05, simState.nh3 - 2 * deltaN2);
+
+      // Sync sliders UI smoothly
+      document.getElementById('sliderN2').value = simState.n2;
+      document.getElementById('sliderH2').value = simState.h2;
+      document.getElementById('sliderNH3').value = simState.nh3;
+      document.getElementById('valN2').innerText = simState.n2.toFixed(2);
+      document.getElementById('valH2').innerText = simState.h2.toFixed(2);
+      document.getElementById('valNH3').innerText = simState.nh3.toFixed(2);
+
+      // Store history
+      simState.historyConc.n2.push(simState.n2);
+      simState.historyConc.h2.push(simState.h2);
+      simState.historyConc.nh3.push(simState.nh3);
+
+      simState.historyRate.vf.push(vf);
+      simState.historyRate.vr.push(vr);
+
+      if (simState.historyConc.n2.length > simState.maxHistory) {
+        simState.historyConc.n2.shift();
+        simState.historyConc.h2.shift();
+        simState.historyConc.nh3.shift();
+        simState.historyRate.vf.shift();
+        simState.historyRate.vr.shift();
+      }
+
+      updateShiftStatus();
+      syncParticleCount();
+    }
+
+    function drawCharts() {
+      // 1. Concentration Chart
+      cCtx.clearRect(0, 0, cCanvas.width, cCanvas.height);
+      drawGrid(cCtx, cCanvas.width, cCanvas.height, 'M');
+
+      drawLineGraph(cCtx, simState.historyConc.n2, '#38bdf8', 3.0);
+      drawLineGraph(cCtx, simState.historyConc.h2, '#f472b6', 3.0);
+      drawLineGraph(cCtx, simState.historyConc.nh3, '#c084fc', 3.0);
+
+      // 2. Rate Chart
+      rCtx.clearRect(0, 0, rCanvas.width, rCanvas.height);
+      drawGrid(rCtx, rCanvas.width, rCanvas.height, 'Laju');
+
+      const maxRate = Math.max(...simState.historyRate.vf, ...simState.historyRate.vr, 0.1);
+      drawLineGraph(rCtx, simState.historyRate.vf, '#34d399', maxRate);
+      drawLineGraph(rCtx, simState.historyRate.vr, '#fb923c', maxRate);
+    }
+
+    function drawGrid(ctx, w, h, labelY) {
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 1;
+      for (let x = 40; x < w; x += 40) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h - 20); ctx.stroke();
+      }
+      for (let y = 20; y < h - 20; y += 30) {
+        ctx.beginPath(); ctx.moveTo(40, y); ctx.lineTo(w, y); ctx.stroke();
+      }
+      // Axis
+      ctx.strokeStyle = '#475569';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(40, 10); ctx.lineTo(40, h - 20); ctx.lineTo(w - 10, h - 20);
+      ctx.stroke();
+
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '10px sans-serif';
+      ctx.fillText(labelY, 10, 20);
+      ctx.fillText('Waktu (t)', w - 50, h - 5);
+    }
+
+    function drawLineGraph(ctx, dataArray, color, maxScale = 3.0) {
+      if (dataArray.length < 2) return;
+      
+      const w = ctx.canvas.width;
+      const h = ctx.canvas.height;
+      const startX = 40;
+      const endX = w - 10;
+      const startY = h - 20;
+      const graphH = h - 40;
+
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+
+      const stepX = (endX - startX) / (simState.maxHistory - 1);
+
+      dataArray.forEach((val, i) => {
+        const x = startX + i * stepX;
+        const normalizedY = Math.min(val / maxScale, 1.0);
+        const y = startY - (normalizedY * graphH);
+
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+
+      ctx.stroke();
+    }
+
+    function resizeCanvases() {
+      // Responsive canvas scaling check
+      const pParent = pCanvas.parentElement;
+      pCanvas.width = pParent.clientWidth;
+    }
+
+    // Animation Loop
+    function animationLoop() {
+      simState.timeStep++;
+      if (simState.timeStep % 3 === 0) {
+        updateSimulationStep();
+      }
+      drawParticles();
+      drawCharts();
+      requestAnimationFrame(animationLoop);
+    }
+
+
+    // --- CALCULATORS MODULE ---
+    function calculateGeneralK() {
+      const a = parseFloat(document.getElementById('calc_a').value) || 0;
+      const b = parseFloat(document.getElementById('calc_b').value) || 0;
+      const c = parseFloat(document.getElementById('calc_c').value) || 0;
+      const d = parseFloat(document.getElementById('calc_d').value) || 0;
+
+      const A = parseFloat(document.getElementById('calc_A').value) || 1;
+      const B = parseFloat(document.getElementById('calc_B').value) || 1;
+      const C = parseFloat(document.getElementById('calc_C').value) || 1;
+      const D = parseFloat(document.getElementById('calc_D').value) || 1;
+
+      const num = Math.pow(C, c) * Math.pow(D, d);
+      const den = Math.pow(A, a) * Math.pow(B, b);
+
+      if (den === 0) {
+        document.getElementById('generalKResult').innerHTML = "Kesalahan: Penyebut bernilai 0!";
+        return;
+      }
+
+      const K = num / den;
+      document.getElementById('generalKResult').innerHTML = `
+        K = ([C]<sup>${c}</sup> × [D]<sup>${d}</sup>) / ([A]<sup>${a}</sup> × [B]<sup>${b}</sup>)<br>
+        K = (${Math.pow(C, c).toFixed(4)} × ${Math.pow(D, d).toFixed(4)}) / (${Math.pow(A, a).toFixed(4)} × ${Math.pow(B, b).toFixed(4)})<br>
+        <strong style="color:var(--accent-green); font-size:1.2rem;">K = ${K.toFixed(4)}</strong>
+      `;
+    }
+
+    function convertKcKp() {
+      const Kc = parseFloat(document.getElementById('conv_Kc').value);
+      const tempC = parseFloat(document.getElementById('conv_Temp').value);
+      const nReak = parseFloat(document.getElementById('conv_nReak').value);
+      const nProd = parseFloat(document.getElementById('conv_nProd').value);
+
+      const R = 0.08206;
+      const tempK = tempC + 273.15;
+      const deltaN = nProd - nReak;
+
+      const RT = R * tempK;
+      const Kp = Kc * Math.pow(RT, deltaN);
+
+      document.getElementById('convResult').innerHTML = `
+        <strong>Langkah Perhitungan:</strong><br>
+        1. Suhu Kelvin (T) = ${tempC}°C + 273.15 = <strong>${tempK.toFixed(2)} K</strong><br>
+        2. Selisih Mol (Δn) = ${nProd} (produk) - ${nReak} (reaktan) = <strong>${deltaN}</strong><br>
+        3. Rumus: Kp = Kc × (R × T)<sup>Δn</sup><br>
+        4. Kp = ${Kc} × (${R} × ${tempK.toFixed(2)})<sup>${deltaN}</sup><br>
+        5. Kp = ${Kc} × (${RT.toFixed(4)})<sup>${deltaN}</sup><br>
+        <strong style="color:var(--accent-yellow); font-size:1.1rem;">Hasil Kp = ${Kp.toFixed(5)}</strong>
+      `;
+    }
+
+
+    // --- CHALLENGE MODE ---
+    const challengeData = [
+      {
+        id: 1,
+        title: "Tantangan 1: Penambahan Reaktan N₂",
+        desc: "Pada sistem kesetimbangan N₂(g) + 3H₂(g) ⇌ 2NH₃(g) + panas, gas N₂ ditambahkan ke dalam wadah.",
+        q: "Ke manakah arah pergeseran kesetimbangan?",
+        options: ["Ke Kanan (Membentuk NH₃)", "Ke Kiri (Membentuk N₂ & H₂)", "Tidak Bergeser"],
+        correct: 0,
+        explanation: "Sesuai Prinsip Le Chatelier, jika konsentrasi reaktan (N₂) ditambah, sistem akan bergeser ke arah KANAN untuk mengonsumsi kelebihan N₂ tersebut."
+      },
+      {
+        id: 2,
+        title: "Tantangan 2: Peningkatan Suhu",
+        desc: "Suhu wadah dinaikkan dari 25°C menjadi 200°C (Reaksi pembentukan NH₃ bersifat eksoterm ΔH = -92.4 kJ).",
+        q: "Bagaimanakah arah pergeseran kesetimbangan dan nilai Kc?",
+        options: ["Ke Kanan, Kc meningkat", "Ke Kiri, Kc menurun", "Tidak Bergeser, Kc tetap"],
+        correct: 1,
+        explanation: "Reaksi maju bersifat Eksoterm, sehingga reaksi balik bersifat Endoterm. Peningkatan suhu akan menggeser kesetimbangan ke arah reaksi ENDOTERM (ke KIRI), sehingga nilai Kc MENURUN."
+      },
+      {
+        id: 3,
+        title: "Tantangan 3: Penurunan Volume Wadah",
+        desc: "Volume wadah diperkecil menjadi setengah dari volume semula pada suhu tetap.",
+        q: "Ke manakah arah pergeseran kesetimbangan?",
+        options: ["Ke Kanan (Mol gas lebih kecil)", "Ke Kiri (Mol gas lebih besar)", "Tidak Bergeser"],
+        correct: 0,
+        explanation: "Reaktan memiliki 4 mol gas (1 N₂ + 3 H₂) dan produk memiliki 2 mol gas (2 NH₃). Ketika volume diperkecil (tekanan diperbesar), sistem bergeser ke ruas dengan jumlah mol gas LEBIH KECIL (ke KANAN)."
+      },
+      {
+        id: 4,
+        title: "Tantangan 4: Penambahan Katalis Fe",
+        desc: "Serbuk besi (Fe) ditambahkan sebagai katalis ke dalam sistem kesetimbangan.",
+        q: "Apakah dampak penambahan katalis terhadap posisi kesetimbangan dan nilai Kc?",
+        options: ["Bergeser ke Kanan, Kc bertambah", "Bergeser ke Kiri, Kc berkurang", "Tidak bergeser, Kc & Kp TETAP"],
+        correct: 2,
+        explanation: "Katalis menurunkan energi aktivasi reaksi maju dan balik secara seimbang. Katalis hanya mempercepat tercapainya kesetimbangan, TIDAK menggeser kesetimbangan dan TIDAK mengubah Kc atau Kp."
+      },
+      {
+        id: 5,
+        title: "Tantangan 5: Pengurangan Produk NH₃",
+        desc: "Gas NH₃ dicairkan dan dikeluarkan secara terus-menerus dari sistem.",
+        q: "Ke manakah arah pergeseran kesetimbangan?",
+        options: ["Ke Kanan", "Ke Kiri", "Tidak Bergeser"],
+        correct: 0,
+        explanation: "Jika konsentrasi produk (NH₃) dikurangi, sistem akan bergeser ke arah PRODUK (ke KANAN) untuk menggantikan NH₃ yang hilang."
+      }
+    ];
+
+    function renderChallenges() {
+      const container = document.getElementById('challengeContainer');
+      container.innerHTML = challengeData.map((c, idx) => `
+        <div class="card">
+          <h3 style="color:var(--accent-yellow);">${c.title}</h3>
+          <p style="font-size:0.95rem; margin-bottom:10px;">${c.desc}</p>
+          <div class="quiz-q">${c.q}</div>
+          <div class="quiz-options">
+            ${c.options.map((opt, oIdx) => `
+              <button class="option-btn" id="c_btn_${idx}_${oIdx}" onclick="checkChallenge(${idx}, ${oIdx})">
+                ${String.fromCharCode(65 + oIdx)}. ${opt}
+              </button>
+            `).join('')}
+          </div>
+          <div class="feedback-box" id="c_fb_${idx}"></div>
+        </div>
+      `).join('');
+    }
+
+    function checkChallenge(cIdx, oIdx) {
+      const c = challengeData[cIdx];
+      const fb = document.getElementById(`c_fb_${cIdx}`);
+
+      for (let i = 0; i < c.options.length; i++) {
+        const btn = document.getElementById(`c_btn_${cIdx}_${i}`);
+        btn.disabled = true;
+        if (i === c.correct) btn.classList.add('correct');
+        else if (i === oIdx) btn.classList.add('wrong');
+      }
+
+      fb.className = 'feedback-box show ' + (oIdx === c.correct ? 'badge-green' : 'badge-red');
+      fb.innerHTML = `<strong>${oIdx === c.correct ? '✅ Benar!' : '❌ Kurang Tepat!'}</strong> ${c.explanation}`;
+    }
+
+    // --- EVALUATION QUIZ (10 MCQs) ---
+    const quizQuestions = [
+      {
+        q: "1. Pernyataan yang BENAR mengenai kesetimbangan kimia dinamis adalah...",
+        options: [
+          "Reaksi telah berhenti secara makroskopis maupun mikroskopis.",
+          "Laju reaksi maju sama dengan laju reaksi balik.",
+          "Konsentrasi reaktan dan produk harus bernilai persis sama.",
+          "Reaksi berlangsung dalam satu arah (irreversibel)."
+        ],
+        answer: 1,
+        explanation: "Kesetimbangan dinamis ditandai dengan laju reaksi maju sama dengan laju reaksi balik (v_maju = v_balik), walau konsentrasi masing-masing zat tidak harus sama."
+      },
+      {
+        q: "2. Pada reaksi N₂(g) + 3H₂(g) ⇌ 2NH₃(g) ΔH = -92.4 kJ, pergeseran kesetimbangan ke arah KANAN dapat diperoleh dengan cara...",
+        options: [
+          "Menaikkan suhu sistem.",
+          "Memperbesar volume wadah.",
+          "Menambah konsentrasi gas N₂.",
+          "Menambahkan katalisator."
+        ],
+        answer: 2,
+        explanation: "Menambah reaktan (N₂) akan menggeser kesetimbangan menjauhi reaktan, yaitu ke arah KANAN (produk)."
+      },
+      {
+        q: "3. Perhatikan reaksi: 2SO₂(g) + O₂(g) ⇌ 2SO₃(g). Rumus tetapan kesetimbangan Kc yang tepat adalah...",
+        options: [
+          "Kc = [SO₃]² / ([SO₂]² × [O₂])",
+          "Kc = ([SO₂]² × [O₂]) / [SO₃]²",
+          "Kc = [SO₃] / ([SO₂] × [O₂])",
+          "Kc = [SO₃]² × [SO₂]² × [O₂]"
+        ],
+        answer: 0,
+        explanation: "Kc adalah konsentrasi produk dipangkatkan koefisien dibagi konsentrasi reaktan dipangkatkan koefisien. Kc = [SO₃]² / ([SO₂]² × [O₂])."
+      },
+      {
+        q: "4. Untuk reaksi heterogen: CaCO₃(s) ⇌ CaO(s) + CO₂(g), ekspresi nilai Kc adalah...",
+        options: [
+          "Kc = [CaO] × [CO₂] / [CaCO₃]",
+          "Kc = [CO₂]",
+          "Kc = 1 / [CO₂]",
+          "Kc = [CaCO₃] / ([CaO] × [CO₂])"
+        ],
+        answer: 1,
+        explanation: "Zat berfase padat murni (solid / s) tidak dimasukkan ke dalam persamaan Kc karena konsentrasinya dianggap tetap. Maka Kc = [CO₂]."
+      },
+      {
+        q: "5. Pada suhu konstan, jika volume wadah diperkecil pada reaksi C(s) + CO₂(g) ⇌ 2CO(g), kesetimbangan akan...",
+        options: [
+          "Bergeser ke KIRI karena mol gas reaktan lebih kecil (1 mol vs 2 mol)",
+          "Bergeser ke KANAN karena mol produk lebih besar",
+          "Tidak bergeser karena ada zat padat",
+          "Bergeser ke KANAN karena tekanan menurun"
+        ],
+        answer: 0,
+        explanation: "Memperkecil volume (memperbesar tekanan) menggeser kesetimbangan ke ruas dengan mol gas LEBIH KECIL. Reaktan gas = 1 mol (CO₂), produk gas = 2 mol (CO). Bergeser ke KIRI."
+      },
+      {
+        q: "6. Jika reaksi N₂(g) + 3H₂(g) ⇌ 2NH₃(g) memiliki konsentrasi setimbang [N₂] = 0.2 M, [H₂] = 0.1 M, dan [NH₃] = 0.4 M, berapakah nilai Kc?",
+        options: [
+          "800",
+          "400",
+          "160",
+          "80"
+        ],
+        answer: 0,
+        explanation: "Kc = [NH₃]² / ([N₂] × [H₂]³) = (0.4)² / (0.2 × (0.1)³) = 0.16 / (0.2 × 0.001) = 0.16 / 0.0002 = 800."
+      },
+      {
+        q: "7. Manakah faktor berikut yang DAPAT MENGUBAH nilai tetapan kesetimbangan (Kc dan Kp)?",
+        options: [
+          "Perubahan Konsentrasi",
+          "Perubahan Tekanan/Volume",
+          "Perubahan Suhu",
+          "Penambahan Katalis"
+        ],
+        answer: 2,
+        explanation: "SUHU adalah SATU-SATUNYA faktor yang dapat mengubah nilai tetapan kesetimbangan (Kc dan Kp)."
+      },
+      {
+        q: "8. Persamaan hubungan antara Kp dan Kc dipenuhi oleh rumus $K_p = K_c(RT)^{\\Delta n}$. Nilai $\\Delta n$ untuk reaksi 2NO₂(g) ⇌ N₂O₄(g) adalah...",
+        options: [
+          "+1",
+          "-1",
+          "+3",
+          "0"
+        ],
+        answer: 1,
+        explanation: "Δn = mol gas produk - mol gas reaktan = 1 (N₂O₄) - 2 (NO₂) = -1."
+      },
+      {
+        q: "9. Pada reaksi pembentukan gas HI: H₂(g) + I₂(g) ⇌ 2HI(g), jika tekanan sistem diperbesar, kesetimbangan akan...",
+        options: [
+          "Bergeser ke kanan",
+          "Bergeser ke kiri",
+          "Tidak bergeser karena jumlah mol gas reaktan dan produk sama (2 mol vs 2 mol)",
+          "Kc akan membesar"
+        ],
+        answer: 2,
+        explanation: "Jumlah mol gas reaktan (1+1=2) sama dengan mol gas produk (2). Karena Δn = 0, perubahan tekanan/volume TIDAK menggeser kesetimbangan."
+      },
+      {
+        q: "10. Pengaruh katalisator dalam reaksi kesetimbangan adalah...",
+        options: [
+          "Membuat reaksi berlangsung satu arah",
+          "Menggeser kesetimbangan ke arah pembentukan produk",
+          "Menurunkan energi aktivasi sehingga kesetimbangan lebih cepat tercapai",
+          "Meningkatkan nilai Kc secara signifikan"
+        ],
+        answer: 2,
+        explanation: "Katalis menurunkan energi aktivasi reaksi maju dan balik sama besar, mempercepat laju pencapaian kesetimbangan tanpa mengubah posisi kesetimbangan atau nilai Kc/Kp."
+      }
+    ];
+
+    let userQuizAnswers = new Array(10).fill(null);
+
+    function renderQuiz() {
+      const container = document.getElementById('quizContainer');
+      container.innerHTML = quizQuestions.map((q, qIdx) => `
+        <div class="quiz-card" id="q_card_${qIdx}">
+          <div class="quiz-q">${q.q}</div>
+          <div class="quiz-options">
+            ${q.options.map((opt, oIdx) => `
+              <button class="option-btn" id="q_btn_${qIdx}_${oIdx}" onclick="selectQuizOption(${qIdx}, ${oIdx})">
+                ${String.fromCharCode(65 + oIdx)}. ${opt}
+              </button>
+            `).join('')}
+          </div>
+          <div class="feedback-box" id="q_fb_${qIdx}"></div>
+        </div>
+      `).join('');
+    }
+
+    function selectQuizOption(qIdx, oIdx) {
+      userQuizAnswers[qIdx] = oIdx;
+      for (let i = 0; i < 4; i++) {
+        const btn = document.getElementById(`q_btn_${qIdx}_${i}`);
+        btn.classList.remove('selected');
+      }
+      document.getElementById(`q_btn_${qIdx}_${oIdx}`).classList.add('selected');
+    }
+
+    function submitQuiz() {
+      if (userQuizAnswers.includes(null)) {
+        const confirmSubmit = window.confirm ? confirm("Ada soal yang belum dijawab. Yakin ingin mengumpulkan?") : true;
+        if (!confirmSubmit) return;
+      }
+
+      let scoreCount = 0;
+
+      quizQuestions.forEach((q, qIdx) => {
+        const selected = userQuizAnswers[qIdx];
+        const fb = document.getElementById(`q_fb_${qIdx}`);
+
+        for (let i = 0; i < 4; i++) {
+          const btn = document.getElementById(`q_btn_${qIdx}_${i}`);
+          btn.disabled = true;
+          if (i === q.answer) btn.classList.add('correct');
+          else if (i === selected) btn.classList.add('wrong');
+        }
+
+        if (selected === q.answer) scoreCount++;
+
+        fb.className = 'feedback-box show ' + (selected === q.answer ? 'badge-green' : 'badge-red');
+        fb.innerHTML = `<strong>${selected === q.answer ? '✅ Benar' : '❌ Kurang Tepat'}</strong><br>${q.explanation}`;
+      });
+
+      const finalScore = scoreCount * 10;
+      const scoreCard = document.getElementById('scoreCard');
+      const scoreDisp = document.getElementById('finalScoreDisplay');
+      const categoryBadge = document.getElementById('scoreCategoryBadge');
+      const msg = document.getElementById('scoreMessage');
+
+      scoreCard.style.display = 'block';
+      scoreDisp.innerText = finalScore;
+
+      if (finalScore >= 85) {
+        categoryBadge.className = 'badge-category badge-green';
+        categoryBadge.innerText = 'Kategori: Sangat Baik 🎉';
+        msg.innerText = 'Luar biasa! Kamu telah menguasai seluruh konsep kesetimbangan kimia dan perhitungannya dengan sangat matang.';
+      } else if (finalScore >= 70) {
+        categoryBadge.className = 'badge-category badge-blue';
+        categoryBadge.innerText = 'Kategori: Baik 👍';
+        msg.innerText = 'Bagus sekali! Kamu sudah memahami sebagian besar konsep pergeseran dan kalkulasi Kc/Kp.';
+      } else if (finalScore >= 55) {
+        categoryBadge.className = 'badge-category badge-yellow';
+        categoryBadge.innerText = 'Kategori: Cukup 💡';
+        msg.innerText = 'Cukup baik, tetapi disarankan untuk mengulangi simulasi pada faktor suhu dan latihan perhitungan Kc-Kp.';
+      } else {
+        categoryBadge.className = 'badge-category badge-red';
+        categoryBadge.innerText = 'Kategori: Perlu Belajar Lagi 📚';
+        msg.innerText = 'Jangan berkecil hati! Pelajari kembali tab "Materi & Konsep" serta amati pergeseran reaksi pada tab "Simulasi".';
+      }
+
+      window.scrollTo({ top: scoreCard.offsetTop - 80, behavior: 'smooth' });
+    }
+
+    function resetQuiz() {
+      userQuizAnswers = new Array(10).fill(null);
+      document.getElementById('scoreCard').style.display = 'none';
+      renderQuiz();
+    }
+
+    // --- INITIALIZATION ---
+    window.onload = function() {
+      updateControls();
+      renderChallenges();
+      renderQuiz();
+      calculateGeneralK();
+      convertKcKp();
+      resizeCanvases();
+      animationLoop();
+    };
+
+    window.onresize = resizeCanvases;
+
+  </script>
+</body>
+</html>
